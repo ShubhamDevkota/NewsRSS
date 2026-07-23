@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Intel Desk | Intelligence Stream</title>
+<!-- Google Fonts: Source Serif 4 for Headlines/Body, Public Sans for Labels/UI -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&amp;family=Public+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface": "#f9f9f9",
+                        "tertiary-fixed": "#e3e2e2",
+                        "inverse-on-surface": "#f1f1f1",
+                        "on-secondary-fixed-variant": "#474747",
+                        "surface-container-low": "#f3f3f3",
+                        "primary-fixed": "#e2e2e2",
+                        "surface-bright": "#f9f9f9",
+                        "secondary": "#5f5e5e",
+                        "on-background": "#1a1c1c",
+                        "on-primary-fixed-variant": "#474747",
+                        "on-surface-variant": "#4c4546",
+                        "tertiary-fixed-dim": "#c7c6c6",
+                        "on-tertiary-fixed-variant": "#464747",
+                        "on-tertiary-container": "#848484",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed-dim": "#c8c6c6",
+                        "primary-fixed-dim": "#c6c6c6",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e2e2e2",
+                        "on-primary-fixed": "#1b1b1b",
+                        "outline": "#7e7576",
+                        "surface-container-highest": "#e2e2e2",
+                        "secondary-container": "#e4e2e1",
+                        "tertiary": "#000000",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#2f3131",
+                        "on-secondary-container": "#656464",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e8e8e8",
+                        "surface-tint": "#5e5e5e",
+                        "outline-variant": "#cfc4c5",
+                        "on-tertiary": "#ffffff",
+                        "primary-container": "#1b1b1b",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed": "#1b1c1c",
+                        "inverse-primary": "#c6c6c6",
+                        "surface-dim": "#dadada",
+                        "error": "#ba1a1a",
+                        "secondary-fixed": "#e4e2e1",
+                        "on-secondary-fixed": "#1b1c1c",
+                        "background": "#f9f9f9",
+                        "surface-container": "#eeeeee",
+                        "primary": "#000000",
+                        "on-surface": "#1a1c1c",
+                        "tertiary-container": "#1b1c1c",
+                        "on-primary-container": "#848484"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "margin-mobile": "16px",
+                        "unit": "4px",
+                        "margin-desktop": "48px",
+                        "gutter": "24px",
+                        "max-width": "1200px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["\"Source Serif 4\""],
+                        "headline-md": ["\"Source Serif 4\""],
+                        "headline-sm": ["\"Source Serif 4\""],
+                        "display": ["\"Source Serif 4\""],
+                        "headline-lg": ["\"Source Serif 4\""],
+                        "body-md": ["\"Source Serif 4\""],
+                        "label-sm": ["Public Sans"],
+                        "headline-lg-mobile": ["\"Source Serif 4\""],
+                        "label-lg": ["Public Sans"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "headline-md": ["28px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "headline-sm": ["20px", {"lineHeight": "1.4", "fontWeight": "600"}],
+                        "display": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "headline-lg": ["40px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "label-lg": ["14px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f9f9f9;
+            color: #1a1c1c;
+            font-family: "Source Serif 4", serif;
+        }
+        .serif-text { font-family: "Source Serif 4", serif; }
+        .sans-text { font-family: "Public Sans", sans-serif; }
+        /* Traditional news rule lines */
+        .editorial-rule { border-bottom: 1px solid #000000; }
+        .editorial-rule-thin { border-bottom: 1px solid #cfc4c5; }
+        .sidebar-rule { border-right: 1px solid #cfc4c5; }
+    </style>
+</head>
+<body class="bg-surface text-on-surface">
+<!-- TopAppBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface border-b border-outline-variant dark:border-outline flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop h-16 sticky top-0 z-50">
+<div class="flex items-center gap-4">
+<span class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface dark:text-inverse-on-surface tracking-tighter uppercase">Intel Desk</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="sans-text font-label-lg text-label-lg bg-primary text-on-primary px-6 py-2 transition-all active:opacity-80 active:scale-95">Execute</button>
+<button class="p-2 hover:bg-surface-container-low dark:hover:bg-surface-variant transition-colors" data-icon="dark_mode">
+<span class="material-symbols-outlined">dark_mode</span>
+</button>
+</div>
+</header>
+<div class="max-w-[1200px] mx-auto flex min-h-screen">
+<!-- SideNavBar (Desktop Only) -->
+<aside class="hidden md:flex flex-col py-8 px-margin-desktop sidebar-rule w-72 shrink-0 bg-surface-container-lowest">
+<div class="mb-12">
+<h2 class="serif-text text-headline-sm font-bold leading-tight">Intelligence Stream</h2>
+<p class="sans-text text-label-sm text-on-surface-variant mt-1">156 records</p>
+</div>
+<nav class="flex flex-col gap-1">
+<!-- All Intel (Active) -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-primary-container bg-primary-container dark:bg-primary dark:text-on-primary rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dynamic_feed</span>
+<span>All Intel</span>
+</a>
+<!-- AI -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-surface-variant rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined">psychology</span>
+<span>AI</span>
+</a>
+<!-- Free AI Tools -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-surface-variant rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span>Free AI Tools</span>
+</a>
+<!-- Hardware -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-surface-variant rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined">memory</span>
+<span>Hardware</span>
+</a>
+<!-- Nepal Tech -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-surface-variant rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined">lan</span>
+<span>Nepal Tech</span>
+</a>
+<!-- Smartphones -->
+<a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant dark:text-secondary-fixed-dim hover:bg-surface-container dark:hover:bg-surface-variant rounded-full sans-text font-label-sm transition-all" href="#">
+<span class="material-symbols-outlined">smartphone</span>
+<span>Smartphones</span>
+</a>
+</nav>
+<div class="mt-auto pt-12 border-t border-outline-variant">
+<p class="sans-text text-[10px] uppercase tracking-widest text-outline">Terminal Version 4.0.2</p>
+<p class="serif-text italic text-label-sm mt-2">Intel Desk Global Intelligence Report</p>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 bg-surface-container-lowest">
+<!-- Feed Header -->
+<div class="px-margin-mobile md:px-margin-desktop py-10">
+<div class="border-b-4 border-black pb-2 mb-8">
+<h1 class="serif-text font-headline-lg text-headline-lg uppercase tracking-tight font-black">Latest Intelligence</h1>
+<div class="flex justify-between items-end mt-2">
+<p class="serif-text text-body-md italic max-w-lg">Current 24-hour news stream across AI, hardware, regional tech sectors, and mobile telecommunications.</p>
+<span class="sans-text font-label-lg text-label-lg border-2 border-black px-3 py-1 font-bold">156 RECORDS</span>
+</div>
+</div>
+<!-- Feed Content -->
+<div class="flex flex-col">
+<!-- News Item 1 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">Mobile</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">02:26 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">Samsung Galaxy S25 FE Gets ₹14,500 Discount on Amazon; Offers AI Features, 50MP Camera</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">Latest flagship reports indicate a significant price adjustment for the Galaxy S25 ecosystem, signaling aggressive market strategies in the South Asian sector. Features include integrated NPU capabilities and enhanced sensor arrays.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: Udaipur Kiran</p>
+</div>
+</article>
+<!-- News Item 2 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">AI</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">02:10 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">AI’s Governance Sutras ~ I: New Regulatory Frameworks Emerging</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">An analysis of the foundational principles guiding artificial intelligence deployment. International standards are being consolidated to address algorithmic transparency and ethical constraints in autonomous systems.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: The Statesman</p>
+</div>
+</article>
+<!-- News Item 3 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">AI</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">02:00 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">The $7 Trillion Question Shaping Australia’s AI IPO Race</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">Capital venture flows into Oceanic tech hubs are reaching unprecedented levels. Institutional investors are pivoting toward large-scale language models and proprietary hardware infrastructure projects.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: AFR</p>
+</div>
+</article>
+<!-- News Item 4 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">Hardware</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">00:00 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">Apple MacBook Neo Review: Architectural Shift in Silicon Performance</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">The Neo series marks a departure from traditional thermal throttling benchmarks. Benchmarks reveal a 40% efficiency gain in multi-threaded workflows, leveraging the latest M-series iteration for technical professional loads.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: Trusted Reviews</p>
+</div>
+</article>
+<!-- News Item 5 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">Nepal Tech</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">19:00 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">Nepal Telecom Expands 4G Services to Remote Mugu and Bajura Districts</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">Infrastructure deployment reaching the most challenging topographic regions of the Himalayas. New base stations utilizing solar-hybrid power units are now operational in high-altitude zones.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: The Rising Nepal</p>
+</div>
+</article>
+<!-- News Item 6 -->
+<article class="py-6 border-b border-outline-variant grid grid-cols-12 gap-gutter group hover:bg-surface transition-colors cursor-pointer">
+<div class="col-span-2">
+<span class="sans-text text-label-sm font-bold uppercase border border-black px-2 py-1">Free AI</span>
+<p class="sans-text text-[11px] text-on-surface-variant mt-3">19:00 UTC</p>
+</div>
+<div class="col-span-10">
+<h2 class="serif-text font-headline-md text-headline-md leading-tight group-hover:underline decoration-1 underline-offset-4">Mozilla Report: Open-Source AI Nearly Matches Big Tech Models</h2>
+<p class="serif-text text-body-md text-on-surface-variant mt-2 line-clamp-2">A comprehensive audit of decentralized computing efforts suggests the performance gap is narrowing. Community-driven weight distributions are showing remarkable resilience in coding and logical reasoning benchmarks.</p>
+<p class="sans-text text-label-sm mt-3 font-medium text-secondary">Source: Northeast Times</p>
+</div>
+</article>
+<!-- Load More Indicator -->
+<div class="py-12 flex justify-center">
+<button class="sans-text font-label-lg text-label-lg border-2 border-black px-12 py-3 hover:bg-black hover:text-white transition-all uppercase font-bold tracking-widest">Fetch Historical Logs</button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest dark:bg-inverse-surface border-t border-outline-variant dark:border-outline flex justify-between items-center w-full px-margin-mobile md:px-margin-desktop py-stack-md mt-auto py-8">
+<div class="flex items-center gap-6">
+<span class="sans-text font-label-sm text-on-surface-variant">© 2024 Intel Desk</span>
+<span class="sans-text font-label-sm text-outline">v. Terminal Editorial</span>
+</div>
+<div class="flex gap-8">
+<a class="sans-text font-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase tracking-widest font-bold" href="#">Status</a>
+<a class="sans-text font-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase tracking-widest font-bold" href="#">Privacy</a>
+<a class="sans-text font-label-sm text-on-surface-variant hover:text-primary transition-colors uppercase tracking-widest font-bold" href="#">Archive</a>
+</div>
+</footer>
+<!-- Mobile Bottom Navigation (Hidden on Web) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-outline-variant flex justify-around items-center h-16 z-50">
+<button class="flex flex-col items-center gap-1 text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dynamic_feed</span>
+<span class="sans-text text-[10px] uppercase font-bold">Intel</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-secondary">
+<span class="material-symbols-outlined">psychology</span>
+<span class="sans-text text-[10px] uppercase font-bold">AI</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-secondary">
+<span class="material-symbols-outlined">memory</span>
+<span class="sans-text text-[10px] uppercase font-bold">Hardware</span>
+</button>
+<button class="flex flex-col items-center gap-1 text-secondary">
+<span class="material-symbols-outlined">smartphone</span>
+<span class="sans-text text-[10px] uppercase font-bold">Tech</span>
+</button>
+</nav>
+<script>
+        // Micro-interaction for hover inversion
+        document.querySelectorAll('article').forEach(article => {
+            article.addEventListener('mouseenter', () => {
+                article.style.backgroundColor = '#eeeeee';
+            });
+            article.addEventListener('mouseleave', () => {
+                article.style.backgroundColor = 'transparent';
+            });
+        });
+    </script>
+</body></html>

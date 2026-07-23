@@ -1,5 +1,5 @@
 ---
-name: Intel Intelligence Terminal
+name: Intel Desk Editorial
 colors:
   surface: '#f9f9f9'
   surface-dim: '#dadada'
@@ -21,14 +21,14 @@ colors:
   primary-container: '#1b1b1b'
   on-primary-container: '#848484'
   inverse-primary: '#c6c6c6'
-  secondary: '#5e5e5e'
+  secondary: '#5f5e5e'
   on-secondary: '#ffffff'
-  secondary-container: '#e1dfdf'
-  on-secondary-container: '#626262'
+  secondary-container: '#e4e2e1'
+  on-secondary-container: '#656464'
   tertiary: '#000000'
   on-tertiary: '#ffffff'
-  tertiary-container: '#1a1c1c'
-  on-tertiary-container: '#838484'
+  tertiary-container: '#1b1c1c'
+  on-tertiary-container: '#848484'
   error: '#ba1a1a'
   on-error: '#ffffff'
   error-container: '#ffdad6'
@@ -37,124 +37,118 @@ colors:
   primary-fixed-dim: '#c6c6c6'
   on-primary-fixed: '#1b1b1b'
   on-primary-fixed-variant: '#474747'
-  secondary-fixed: '#e4e2e2'
-  secondary-fixed-dim: '#c7c6c6'
+  secondary-fixed: '#e4e2e1'
+  secondary-fixed-dim: '#c8c6c6'
   on-secondary-fixed: '#1b1c1c'
-  on-secondary-fixed-variant: '#464747'
-  tertiary-fixed: '#e2e2e2'
-  tertiary-fixed-dim: '#c6c6c6'
-  on-tertiary-fixed: '#1a1c1c'
-  on-tertiary-fixed-variant: '#454747'
+  on-secondary-fixed-variant: '#474747'
+  tertiary-fixed: '#e3e2e2'
+  tertiary-fixed-dim: '#c7c6c6'
+  on-tertiary-fixed: '#1b1c1c'
+  on-tertiary-fixed-variant: '#464747'
   background: '#f9f9f9'
   on-background: '#1a1c1c'
   surface-variant: '#e2e2e2'
 typography:
-  display-lg:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 32px
+  display:
+    fontFamily: Source Serif 4
+    fontSize: 64px
     fontWeight: '700'
-    lineHeight: 36px
+    lineHeight: '1.1'
     letterSpacing: -0.02em
   headline-lg:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 24px
+    fontFamily: Source Serif 4
+    fontSize: 40px
     fontWeight: '700'
-    lineHeight: 28px
-    letterSpacing: -0.01em
+    lineHeight: '1.2'
+  headline-lg-mobile:
+    fontFamily: Source Serif 4
+    fontSize: 32px
+    fontWeight: '700'
+    lineHeight: '1.2'
   headline-md:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 18px
+    fontFamily: Source Serif 4
+    fontSize: 28px
     fontWeight: '600'
-    lineHeight: 22px
-    letterSpacing: '0'
+    lineHeight: '1.3'
+  headline-sm:
+    fontFamily: Source Serif 4
+    fontSize: 20px
+    fontWeight: '600'
+    lineHeight: '1.4'
   body-lg:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 14px
+    fontFamily: Source Serif 4
+    fontSize: 18px
     fontWeight: '400'
-    lineHeight: 20px
-    letterSpacing: '0'
+    lineHeight: '1.6'
   body-md:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 13px
+    fontFamily: Source Serif 4
+    fontSize: 16px
     fontWeight: '400'
-    lineHeight: 18px
-    letterSpacing: 0.01em
-  label-md:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 12px
+    lineHeight: '1.6'
+  label-lg:
+    fontFamily: Public Sans
+    fontSize: 14px
     fontWeight: '600'
-    lineHeight: 14px
-    letterSpacing: 0.04em
+    lineHeight: '1'
+    letterSpacing: 0.05em
   label-sm:
-    fontFamily: Zalando Sans SemiExpanded
-    fontSize: 10px
-    fontWeight: '500'
-    lineHeight: 12px
-    letterSpacing: 0.02em
-  data-mono:
-    fontFamily: Zalando Sans SemiExpanded
+    fontFamily: Public Sans
     fontSize: 12px
-    fontWeight: '400'
-    lineHeight: 16px
-    letterSpacing: '0'
+    fontWeight: '500'
+    lineHeight: '1'
 spacing:
   unit: 4px
-  container-margin: 16px
-  gutter: 1px
-  cell-padding-x: 12px
-  cell-padding-y: 8px
+  gutter: 24px
+  margin-mobile: 16px
+  margin-desktop: 48px
+  max-width: 1200px
 ---
 
 ## Brand & Style
+This design system embodies the "Minimalist Editorial" movement, prioritizing clarity, authority, and the legacy of traditional print journalism. The brand personality is scholarly and intellectual, designed for readers who value depth over distraction. It evokes an emotional response of trust and precision, moving away from decorative elements to focus entirely on information density and typographic excellence. 
 
-The design system is engineered for high-velocity information processing and editorial authority. It serves professional analysts and journalists who require a high-density environment where data clarity is paramount. 
-
-The aesthetic is a hybrid of **Modern Minimalism** and **Precision Brutalism**. It utilizes a strict 1px grid-aligned border system to delineate content without the "fuzziness" of shadows. The interface is intentionally "unrefined" in its flatness, prioritizing the structural hierarchy of text over decorative flourishes. The emotional response is one of clinical efficiency, reliability, and immediate situational awareness.
+The aesthetic is characterized by high-contrast monochromatic layouts, rigorous grid alignment, and a total absence of artificial depth. It is a digital translation of a prestige broadsheet, optimized for the high-speed consumption of technical news and hardware analysis.
 
 ## Colors
+The palette is strictly functional, utilizing a high-contrast monochromatic scale to ensure maximum legibility. 
 
-The palette is strictly monochromatic to ensure that "Intel" (data highlights or status alerts) remains the focus.
+- **Primary:** Pure Black (#000000) for headlines, primary actions, and structural borders.
+- **Secondary:** Charcoal (#333333) for body text and secondary headings.
+- **Tertiary:** Slate Grey (#767676) for metadata, captions, and deactivated states.
+- **Neutral:** A range of whites and subtle greys (#F9F9F9) for backgrounds and surface differentiation.
 
-- **Primary:** True Black (#000000). Used for primary headers, borders, and high-emphasis text.
-- **Secondary:** Industrial Grey (#636363). Used for meta-data, secondary labels, and supporting copy.
-- **Tertiary:** Stroke Grey (#E5E5E5). Used for the 1px structural borders and dividers.
-- **Neutral:** Surface White (#F8F8F8). A slightly off-white base to reduce eye strain during prolonged analysis while maintaining high contrast.
-
-Functional colors (Success/Warning/Error) should be used sparingly as 1px accents or status pips, never as large surface fills.
+Color is never used for decoration. It is reserved exclusively for providing visual hierarchy and indicating interactive states in a way that respects the traditional news aesthetic.
 
 ## Typography
+Typography is the primary vehicle for the design system's identity. We utilize **Source Serif 4** for both headlines and body copy to achieve a traditional, authoritative literary feel. The scale follows a classic editorial ratio, emphasizing vertical rhythm and optimal line lengths (60-75 characters) for deep reading.
 
-The typography in the design system is built for information density. We utilize **Zalando Sans SemiExpanded** across all roles to maintain a cohesive, utilitarian look that maximizes horizontal space without sacrificing legibility.
-
-The scale is intentionally compact. Body text defaults to 13px/14px to allow for multi-column data layouts. All labels and data-points use tight line heights to minimize vertical drifting. Upper-case transformations are used for `label-md` to create clear visual anchors in dense news feeds.
+**Public Sans** is used sparingly as a utilitarian counterpoint for labels, categories, and UI controls. This sans-serif provides a functional clarity to the "All Intel," "AI," and "Hardware" category markers, ensuring they remain distinct from the narrative content. All labels should utilize uppercase styling with slight letter-spacing to mimic institutional metadata.
 
 ## Layout & Spacing
+The design system employs a **Fixed Grid** layout for desktop, centered within the viewport to create a focused, column-based reading experience. 
 
-The layout follows a **Fixed Modular Grid**. All containers are defined by 1px borders rather than negative space. 
+- **Desktop:** A 12-column grid with 24px gutters. Content is often restricted to the central 8 columns to mimic the narrow columns of a newspaper, enhancing readability.
+- **Mobile:** A 4-column fluid grid with 16px margins.
+- **Rhythm:** Spacing follows a 4px baseline grid. Headlines are separated from body text by fixed increments (16px or 24px), creating a predictable and "sturdy" vertical flow.
 
-- **Density:** We use a 4px baseline shift. Most elements are separated by 8px or 16px of padding, never more.
-- **Grid:** On desktop, a 12-column grid is used. Columns are separated by 1px "Tertiary" borders.
-- **Mobile:** Elements stack vertically with 1px borders acting as separators. Margins are reduced to 12px on mobile to preserve screen real estate for content.
+Layout transitions are handled by snapping content to the nearest grid line, avoiding fluid scaling in favor of intentional, stepped breakpoints.
 
 ## Elevation & Depth
+In keeping with the minimalist and traditional news aesthetic, the design system rejects all use of shadows or blurs. Depth is conveyed exclusively through **Tonal Layers** and **Low-Contrast Outlines**.
 
-This design system avoids shadows and blurs entirely. Depth is achieved through **Tonal Layering** and **Line Weight**:
-
-1.  **Level 0 (Base):** Neutral (#F8F8F8) surface.
-2.  **Level 1 (Panels):** Pure White (#FFFFFF) backgrounds with 1px Primary (#000000) borders.
-3.  **Level 2 (Active/Hover):** Tertiary (#E5E5E5) fills.
-
-When an element is "raised" (e.g., a modal), it is indicated by a thicker 2px black border and a high-contrast backdrop overlay (Solid Black at 20% opacity), not a shadow.
+1. **Rule Lines:** Thin hairline borders (1px) in #E0E0E0 or #000000 are used to separate sections, articles, and navigation elements.
+2. **Surface Stacking:** Different background tones (White vs. Light Grey) define the hierarchy between the main content well and the utility sidebars.
+3. **Contrast:** Interaction is signaled by color inversion (black background with white text) rather than physical lifting or shadows.
 
 ## Shapes
-
-The design system uses a **Sharp (0px)** corner radius for all elements. This reinforces the technical, terminal-like nature of the "Intel Desk." Buttons, input fields, cards, and tags all feature 90-degree angles to maintain alignment with the 1px grid lines.
+The shape language of the design system is **Sharp (0)**. Every UI element—including buttons, input fields, and images—features 90-degree corners. This evokes the precision of a printing press and the structured nature of architectural blueprints, reinforcing the serious and authoritative brand persona.
 
 ## Components
+Consistent component styling is essential for maintaining the traditional news feel:
 
-- **Buttons:** Primary buttons are Solid Black with White text. Secondary buttons are White with a 1px Black border. No rounded corners. Transitions should be instant (0ms) to feel responsive.
-- **Input Fields:** 1px Black border, 8px internal padding. Labels are placed inside the top border or directly above using `label-md`.
-- **Chips/Tags:** Rectangular boxes with 1px borders. Use `label-sm` for content. Status-based chips may use a background tint, but the border remains 1px solid.
-- **Data Tables:** High-density rows (32px height). 1px dividers between all cells. Header row uses `label-md` with a Tertiary (#E5E5E5) background.
-- **News Feed Cards:** Minimalist blocks with a 1px border. The headline uses `headline-md`. Meta-data (time/source) uses `label-sm` in Secondary Grey.
-- **Scrollbars:** Custom thin (4px) rectangular bars with no track styling, appearing only on hover.
+- **Buttons:** Primary buttons are solid black rectangles with white Public Sans text. Secondary buttons are outlined (1px black) with black text. There is no rounding.
+- **Chips (Categories):** Categories like "Nepal Tech" or "Smartphones" appear as small, all-caps labels in Public Sans, boxed in a thin 1px border.
+- **Lists:** News lists are separated by thin horizontal rules. Each item follows a strict hierarchy: Label (Category) > Headline > Byline > Excerpt.
+- **Input Fields:** Bottom-border only or full-boxed 1px borders with sharp corners. The focus state is indicated by a thicker 2px bottom border.
+- **Cards:** Cards do not use shadows. They are defined by their internal padding and a single rule line at the bottom or a subtle background fill (#F9F9F9).
+- **Dividers:** Traditional editorial dividers (hairline rules) are used extensively to organize the page without adding visual bulk.
