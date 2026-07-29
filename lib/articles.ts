@@ -11,6 +11,10 @@ export type ArticleSummary = {
   created_at: string;
   category: string | null;
   category_id: string | null;
+  summary: string | null;
+  summary_model: string | null;
+  summary_generated_at: string | null;
+  summary_status: string | null;
 };
 
 export type CategorySummary = {
@@ -46,7 +50,7 @@ export async function getArticles(options: GetArticlesOptions = {}): Promise<Art
 
   let query = supabase
     .from("articles")
-    .select("id,title,url,source,description,published_at,created_at,category,category_id")
+    .select("id,title,url,source,description,published_at,created_at,category,category_id,summary,summary_model,summary_generated_at,summary_status")
     .gte("published_at", new Date(Date.now() - (options.publishedWithinHours ?? defaultPublishedWithinHours) * 60 * 60 * 1000).toISOString())
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
@@ -170,8 +174,22 @@ function sanitizeArticleSummary(article: ArticleSummary): ArticleSummary {
     source: sanitizeDisplayText(article.source),
     description: article.description ? sanitizeDisplayText(article.description) : null,
     category: article.category ? sanitizeDisplayText(article.category) : null,
+    summary: sanitizeSummary(article.summary),
   };
 }
+function sanitizeSummary(value: string | null | undefined): string | null {
+  if (!value) {
+    return null;
+  }
+
+  const lines = value
+    .split(/\r?\n/)
+    .map((line) => sanitizeDisplayText(line))
+    .filter(Boolean);
+
+  return lines.length > 0 ? lines.join("\n") : null;
+}
+
 function normalizeSearchTerm(query?: string): string {
   return query?.trim().replace(/\s+/g, " ") ?? "";
 }

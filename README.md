@@ -56,6 +56,22 @@ For a full manual rebuild, call:
 curl -H "Authorization: Bearer $INGEST_SECRET" "https://your-domain.vercel.app/api/ingest?refresh=full"
 ```
 
+
+## AI Summaries
+
+New RSS articles are summarized during ingestion with the Gemini API. The summarizer only runs for newly inserted articles, never for existing rows, and it skips rows where `full_content` is empty or `summary` already exists.
+
+The Gemini request uses `GEMINI_API_KEY` and the Flash model configured in `lib/rss/summarize.ts`. Gemini is prompted to return exactly three concise, neutral bullet points and nothing else.
+
+Summary results are stored on `public.articles`:
+
+- `summary`: the three bullet points returned by Gemini.
+- `summary_model`: the Gemini model used for the summary.
+- `summary_generated_at`: the timestamp when the summary was saved.
+- `summary_status`: `pending`, `completed`, `failed`, or `skipped`.
+
+If summarization fails, RSS ingestion continues. The article is marked with `summary_status = "failed"`, and the error is logged as `rss.ingest.summary_error`.
+
 ## Duplicate Protection
 
 The ingest route uses a Supabase-backed lease lock in `public.ingest_locks`. If cron and manual refresh are triggered at the same time, the first request inserts the lock row and runs. The second request receives HTTP `409` with `alreadyRunning: true` instead of starting another ingest.
@@ -76,6 +92,7 @@ SUPABASE_SERVICE_ROLE_KEY=
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+GEMINI_API_KEY=
 ```
 
 - `INGEST_SECRET`: manual refresh secret used in the bearer header or `?secret=` query string.
@@ -85,6 +102,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 - `NEXT_PUBLIC_SUPABASE_URL`: public Supabase URL used by client/public data reads.
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: public anon key for Supabase reads.
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: publishable key kept for compatibility with the existing public client setup.
+- `GEMINI_API_KEY`: Google AI Studio API key used server-side to generate article summaries.
 
 ## Deploy
 
@@ -92,7 +110,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 2. Set all required environment variables in Vercel Project Settings.
 3. Deploy to production with `vercel deploy --prod` or your connected Git workflow.
 4. Confirm the Cron Jobs page shows `/api/ingest` with schedule `15 23 * * *`.
-5. Trigger a manual refresh once and inspect Vercel function logs for `rss.ingest.start` and `rss.ingest.finish`.
+5. Trigger a manual refresh once and inspect Vercel function logs for `rss.ingest.start`, `rss.ingest.finish`, and any `rss.ingest.summary_error` entries.
+6. Confirm new article summaries are written to `public.articles.summary` with `summary_status = "completed"`.
 
 ## Test Locally
 

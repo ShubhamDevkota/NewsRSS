@@ -70,6 +70,10 @@ export type Database = {
           category: string | null;
           category_id: string | null;
           full_content: string | null;
+          summary: string | null;
+          summary_model: string | null;
+          summary_generated_at: string | null;
+          summary_status: string | null;
         };
         Insert: {
           id?: string;
@@ -83,6 +87,10 @@ export type Database = {
           category?: string | null;
           category_id?: string | null;
           full_content?: string | null;
+          summary?: string | null;
+          summary_model?: string | null;
+          summary_generated_at?: string | null;
+          summary_status?: string | null;
         };
         Update: {
           id?: string;
@@ -96,6 +104,10 @@ export type Database = {
           category?: string | null;
           category_id?: string | null;
           full_content?: string | null;
+          summary?: string | null;
+          summary_model?: string | null;
+          summary_generated_at?: string | null;
+          summary_status?: string | null;
         };
         Relationships: [
           {

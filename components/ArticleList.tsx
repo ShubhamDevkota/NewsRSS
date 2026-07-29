@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import { hardwarePriceTracker } from "@/lib/hardwarePrices";
 import { sanitizeDisplayText } from "@/lib/textSanitize";
 import type { ArticleSummary, CategorySummary } from "@/lib/articles";
@@ -19,6 +19,7 @@ type CleanArticle = ArticleSummary & {
   source: string;
   description: string | null;
   category: string | null;
+  summary: string | null;
 };
 
 const categoryIcons: Record<string, string> = {
@@ -194,7 +195,7 @@ function NewsRow({ article }: { article: CleanArticle }) {
   const slug = slugify(article.category ?? "AI");
 
   return (
-    <article className="group grid cursor-pointer grid-cols-1 gap-3 border-b border-outline-variant py-6 transition-colors hover:bg-surface md:grid-cols-12 md:gap-gutter">
+    <article className="group grid grid-cols-1 gap-3 border-b border-outline-variant py-6 transition-colors hover:bg-surface md:grid-cols-12 md:gap-gutter">
       <div className="md:col-span-2">
         <span className="inline-block border border-black px-2 py-1 font-sans text-xs font-bold uppercase">
           {labelForSlug(slug)}
@@ -204,22 +205,47 @@ function NewsRow({ article }: { article: CleanArticle }) {
         </p>
       </div>
       <div className="md:col-span-10">
-        <a
-          href={article.url}
-          target="_blank"
-          rel="noreferrer"
-          className="block"
-        >
+        <a href={article.url} target="_blank" rel="noreferrer" className="block">
           <h2 className="font-serif text-[22px] font-semibold leading-tight decoration-1 underline-offset-4 group-hover:underline md:text-[28px]">
             {article.title}
           </h2>
-          {article.description ? (
-            <p className="mt-2 line-clamp-2 font-serif text-base text-on-surface-variant">{article.description}</p>
-          ) : null}
-          <p className="mt-3 font-sans text-xs font-medium text-secondary">Source: {article.source}</p>
+          <ArticleSummaryBlock article={article} />
+          <div className="mt-3 flex flex-col gap-1 font-sans text-xs font-medium text-secondary sm:flex-row sm:items-center sm:gap-3">
+            <span>Source: {article.source}</span>
+            <span aria-hidden="true" className="hidden sm:inline">/</span>
+            <span>{"Read Original \u2192"}</span>
+          </div>
         </a>
       </div>
     </article>
+  );
+}
+
+function ArticleSummaryBlock({ article }: { article: CleanArticle }) {
+  if (article.summary_status === "pending") {
+    return <p className="mt-3 font-serif text-base italic text-on-surface-variant">Generating AI summary...</p>;
+  }
+
+  if (article.summary_status === "failed" || !article.summary) {
+    return null;
+  }
+
+  const bullets = article.summary
+    .split(/\r?\n/)
+    .map((line) => sanitizeDisplayText(line).replace(/^[-*\u2022]\s*/, ""))
+    .filter(Boolean)
+    .slice(0, 3);
+
+  if (bullets.length === 0) {
+    return null;
+  }
+
+  return (
+    <ul className="mt-3 list-disc space-y-1 pl-5 font-serif text-base text-on-surface-variant">
+      {bullets.map((bullet) => (
+        <li key={bullet}>{bullet}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -330,6 +356,7 @@ function cleanArticle(article: ArticleSummary): CleanArticle {
     source: sanitizeDisplayText(article.source),
     description: article.description ? sanitizeDisplayText(article.description) : null,
     category: article.category ? sanitizeDisplayText(article.category) : null,
+    summary: article.summary,
   };
 }
 

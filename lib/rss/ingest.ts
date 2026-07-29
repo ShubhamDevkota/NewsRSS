@@ -2,6 +2,7 @@ import { getSupabaseAdmin } from "../supabaseAdmin";
 import { categorizeArticle, slugifyCategory } from "./categorize";
 import { buildSearchFeeds, rssFeeds, type RssFeed } from "./feeds";
 import { parseFeedXml, type ParsedRssArticle } from "./parser";
+import { geminiSummaryModel, summarizeArticleWithGemini } from "./summarize";
 
 type DatabaseArticleInsert = {
   title: string;
@@ -13,6 +14,7 @@ type DatabaseArticleInsert = {
   category: string;
   category_id: string | null;
   full_content: string | null;
+  summary_status: string;
 };
 
 type FeedIngestionResult = {
@@ -20,7 +22,30 @@ type FeedIngestionResult = {
   articlesFetched: number;
   articlesInserted: number;
   duplicatesSkipped: number;
+  summariesCompleted: number;
+  summariesFailed: number;
+  summariesSkipped: number;
   error?: string;
+};
+
+type InsertedArticle = {
+  id: string;
+  title: string;
+  source: string;
+  full_content: string | null;
+  summary: string | null;
+  summary_status: string | null;
+};
+
+type ArticleInsertResult = {
+  inserted: number;
+  articles: InsertedArticle[];
+};
+
+type SummaryIngestionResult = {
+  completed: number;
+  failed: number;
+  skipped: number;
 };
 
 type IngestOptions = {
@@ -39,6 +64,9 @@ export type IngestionResult = {
   duplicatesSkipped: number;
   articlesDeleted: number;
   failedFeeds: number;
+  summariesCompleted: number;
+  summariesFailed: number;
+  summariesSkipped: number;
   errors: string[];
   feeds: FeedIngestionResult[];
   fetched: number;
@@ -93,6 +121,9 @@ export async function ingestRssFeeds(
       articlesDeleted: result.articlesDeleted,
       duration: result.duration,
       failedFeeds: result.failedFeeds,
+      summariesCompleted: result.summariesCompleted,
+      summariesFailed: result.summariesFailed,
+      summariesSkipped: result.summariesSkipped,
       errors: result.errors,
     });
 
@@ -126,13 +157,17 @@ async function ingestFeed(feed: RssFeed): Promise<FeedIngestionResult> {
     const articleRows = await buildArticleRows(feed, parsedArticles);
     const existingUrls = await getExistingArticleUrls(articleRows.map((article) => article.url));
     const newRows = articleRows.filter((article) => !existingUrls.has(article.url));
-    const inserted = await insertArticles(newRows);
+    const insertResult = await insertArticles(newRows);
+    const summaryResult = await summarizeInsertedArticles(insertResult.articles);
 
     return {
       feed: feed.name,
       articlesFetched: parsedArticles.length,
-      articlesInserted: inserted,
-      duplicatesSkipped: articleRows.length - inserted,
+      articlesInserted: insertResult.inserted,
+      duplicatesSkipped: articleRows.length - insertResult.inserted,
+      summariesCompleted: summaryResult.completed,
+      summariesFailed: summaryResult.failed,
+      summariesSkipped: summaryResult.skipped,
     };
   } catch (error) {
     return {
@@ -140,6 +175,9 @@ async function ingestFeed(feed: RssFeed): Promise<FeedIngestionResult> {
       articlesFetched: 0,
       articlesInserted: 0,
       duplicatesSkipped: 0,
+      summariesCompleted: 0,
+      summariesFailed: 0,
+      summariesSkipped: 0,
       error: error instanceof Error ? error.message : "Unknown ingestion error",
     };
   }
@@ -226,6 +264,7 @@ async function buildArticleRows(feed: RssFeed, articles: ParsedRssArticle[]): Pr
       category: category.name,
       category_id: category.id,
       full_content: article.fullContent,
+      summary_status: article.fullContent?.trim() ? "pending" : "skipped",
     });
   }
 
@@ -313,28 +352,93 @@ async function getExistingArticleUrls(urls: string[]): Promise<Set<string>> {
   return existingUrls;
 }
 
-async function insertArticles(rows: DatabaseArticleInsert[]): Promise<number> {
+async function insertArticles(rows: DatabaseArticleInsert[]): Promise<ArticleInsertResult> {
   if (rows.length === 0) {
-    return 0;
+    return { inserted: 0, articles: [] };
   }
 
   const supabase = getSupabaseAdmin();
-  let inserted = 0;
+  const insertedArticles: InsertedArticle[] = [];
 
   for (const chunk of chunkArray(rows, insertBatchSize)) {
     const { data, error } = await supabase
       .from("articles")
       .upsert(chunk, { onConflict: "url", ignoreDuplicates: true })
-      .select("id");
+      .select("id,title,source,full_content,summary,summary_status");
 
     if (error) {
       throw new Error(`Article insert failed: ${error.message}`);
     }
 
-    inserted += data?.length ?? 0;
+    insertedArticles.push(...((data ?? []) as InsertedArticle[]));
   }
 
-  return inserted;
+  return { inserted: insertedArticles.length, articles: insertedArticles };
+}
+
+async function summarizeInsertedArticles(articles: InsertedArticle[]): Promise<SummaryIngestionResult> {
+  const result: SummaryIngestionResult = { completed: 0, failed: 0, skipped: 0 };
+
+  for (const article of articles) {
+    if (article.summary?.trim()) {
+      result.skipped += 1;
+      continue;
+    }
+
+    if (!article.full_content?.trim()) {
+      result.skipped += 1;
+      continue;
+    }
+
+    try {
+      const summary = await summarizeArticleWithGemini({
+        title: article.title,
+        source: article.source,
+        fullContent: article.full_content,
+      });
+      await updateArticleSummary(article.id, {
+        summary,
+        summary_model: geminiSummaryModel,
+        summary_generated_at: new Date().toISOString(),
+        summary_status: "completed",
+      });
+      result.completed += 1;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Gemini summarization failed";
+
+      console.error("rss.ingest.summary_error", {
+        articleId: article.id,
+        title: article.title,
+        error: message,
+      });
+      await updateArticleSummary(article.id, {
+        summary_status: "failed",
+      });
+      result.failed += 1;
+    }
+  }
+
+  return result;
+}
+
+async function updateArticleSummary(
+  articleId: string,
+  values: {
+    summary?: string;
+    summary_model?: string;
+    summary_generated_at?: string;
+    summary_status: string;
+  },
+): Promise<void> {
+  const supabase = getSupabaseAdmin();
+  const { error } = await supabase.from("articles").update(values).eq("id", articleId);
+
+  if (error) {
+    console.error("rss.ingest.summary_update_error", {
+      articleId,
+      error: error.message,
+    });
+  }
 }
 
 function buildIngestionResult(
@@ -348,6 +452,9 @@ function buildIngestionResult(
   const articlesFetched = results.reduce((total, result) => total + result.articlesFetched, 0);
   const articlesInserted = results.reduce((total, result) => total + result.articlesInserted, 0);
   const duplicatesSkipped = results.reduce((total, result) => total + result.duplicatesSkipped, 0);
+  const summariesCompleted = results.reduce((total, result) => total + result.summariesCompleted, 0);
+  const summariesFailed = results.reduce((total, result) => total + result.summariesFailed, 0);
+  const summariesSkipped = results.reduce((total, result) => total + result.summariesSkipped, 0);
 
   return {
     startedAt,
@@ -360,6 +467,9 @@ function buildIngestionResult(
     duplicatesSkipped,
     articlesDeleted: deleted,
     failedFeeds: results.filter((result) => result.error).length,
+    summariesCompleted,
+    summariesFailed,
+    summariesSkipped,
     errors,
     feeds: results,
     fetched: articlesFetched,
