@@ -1,5 +1,7 @@
-﻿import { NextRequest, NextResponse } from "next/server";
-import { ingestRssFeeds } from "@/lib/rss/ingest";
+import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { acquireIngestLock } from "@/lib/rss/lock";
+import { ingestRssFeeds, type IngestionResult } from "@/lib/rss/ingest";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -19,37 +21,106 @@ async function handleIngestRequest(request: NextRequest) {
     return authError;
   }
 
-  try {
-    const refreshMode = request.nextUrl.searchParams.get("refresh");
-    const forceRefresh = refreshMode !== "prune";
-    const result = await ingestRssFeeds(undefined, { forceRefresh });
+  let lockAttempt;
 
-    return NextResponse.json({ ok: true, ...result });
+  try {
+    lockAttempt = await acquireIngestLock();
   } catch (error) {
+    console.error("rss.ingest.lock_error", {
+      error: error instanceof Error ? error.message : "Failed to acquire ingest lock",
+    });
+
     return NextResponse.json(
       {
-        ok: false,
-        error: error instanceof Error ? error.message : "RSS ingestion failed",
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to acquire ingest lock",
       },
       { status: 500 },
     );
   }
+
+  if (!lockAttempt.acquired) {
+    return NextResponse.json(
+      {
+        success: false,
+        alreadyRunning: true,
+        message: lockAttempt.message,
+        lockedAt: lockAttempt.lockedAt,
+        lockExpiresAt: lockAttempt.expiresAt,
+      },
+      { status: 409 },
+    );
+  }
+
+  try {
+    const refreshMode = request.nextUrl.searchParams.get("refresh");
+    const result = await ingestRssFeeds(undefined, { fullRefresh: refreshMode === "full" });
+
+    return NextResponse.json(formatIngestResponse(result));
+  } catch (error) {
+    console.error("rss.ingest.request_error", {
+      error: error instanceof Error ? error.message : "RSS ingestion failed",
+    });
+
+    return NextResponse.json(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "RSS ingestion failed",
+      },
+      { status: 500 },
+    );
+  } finally {
+    await lockAttempt.lock.release();
+  }
 }
 
 function authorizeRequest(request: NextRequest): NextResponse | null {
-  const cronSecret = process.env.INGEST_CRON_SECRET ?? process.env.CRON_SECRET;
-
-  if (!cronSecret) {
-    return null;
-  }
-
-  const authorization = request.headers.get("authorization");
-  const bearerToken = authorization?.startsWith("Bearer ") ? authorization.slice("Bearer ".length) : null;
+  const manualSecret = process.env.INGEST_SECRET ?? process.env.INGEST_CRON_SECRET;
+  const cronSecret = process.env.CRON_SECRET;
+  const bearerToken = getBearerToken(request.headers.get("authorization"));
   const queryToken = request.nextUrl.searchParams.get("secret");
+  const hasValidBearerToken =
+    (bearerToken !== null && matchesSecret(bearerToken, manualSecret)) ||
+    (bearerToken !== null && matchesSecret(bearerToken, cronSecret));
+  const hasValidQueryToken = queryToken !== null && matchesSecret(queryToken, manualSecret);
 
-  if (bearerToken === cronSecret || queryToken === cronSecret) {
+  if (hasValidBearerToken || hasValidQueryToken) {
     return null;
   }
 
-  return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
+  return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+}
+
+function getBearerToken(authorization: string | null): string | null {
+  if (!authorization?.startsWith("Bearer ")) {
+    return null;
+  }
+
+  return authorization.slice("Bearer ".length).trim();
+}
+
+function matchesSecret(candidate: string, secret: string | undefined): boolean {
+  if (!secret || !candidate) {
+    return false;
+  }
+
+  const candidateBuffer = Buffer.from(candidate);
+  const secretBuffer = Buffer.from(secret);
+
+  return candidateBuffer.length === secretBuffer.length && timingSafeEqual(candidateBuffer, secretBuffer);
+}
+
+function formatIngestResponse(result: IngestionResult) {
+  return {
+    success: true,
+    startedAt: result.startedAt,
+    finishedAt: result.finishedAt,
+    feedsProcessed: result.feedsProcessed,
+    articlesInserted: result.articlesInserted,
+    duplicatesSkipped: result.duplicatesSkipped,
+    articlesDeleted: result.articlesDeleted,
+    failedFeeds: result.failedFeeds,
+    duration: result.duration,
+    errors: result.errors,
+  };
 }

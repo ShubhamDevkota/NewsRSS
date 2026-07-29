@@ -143,6 +143,27 @@ export type Database = {
           },
         ];
       };
+      ingest_locks: {
+        Row: {
+          name: string;
+          owner_id: string;
+          locked_at: string;
+          expires_at: string;
+        };
+        Insert: {
+          name: string;
+          owner_id: string;
+          locked_at?: string;
+          expires_at: string;
+        };
+        Update: {
+          name?: string;
+          owner_id?: string;
+          locked_at?: string;
+          expires_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: Record<string, never>;

@@ -17,50 +17,102 @@ type DatabaseArticleInsert = {
 
 type FeedIngestionResult = {
   feed: string;
-  fetched: number;
-  inserted: number;
-  skipped: number;
+  articlesFetched: number;
+  articlesInserted: number;
+  duplicatesSkipped: number;
   error?: string;
 };
 
 type IngestOptions = {
-  forceRefresh?: boolean;
-  pruneOlderThanHours?: number;
+  fullRefresh?: boolean;
+  cleanupOlderThanHours?: number;
 };
 
 export type IngestionResult = {
   startedAt: string;
   finishedAt: string;
+  durationMs: number;
+  duration: string;
+  feedsProcessed: number;
+  articlesFetched: number;
+  articlesInserted: number;
+  duplicatesSkipped: number;
+  articlesDeleted: number;
+  failedFeeds: number;
+  errors: string[];
+  feeds: FeedIngestionResult[];
   fetched: number;
   inserted: number;
   skipped: number;
   deleted: number;
-  failedFeeds: number;
-  feeds: FeedIngestionResult[];
 };
 
 const fetchTimeoutMs = 20_000;
 const insertBatchSize = 100;
 const maxArticlesPerFeed = 100;
-const defaultPruneOlderThanHours = 24;
+const defaultCleanupOlderThanHours = 24;
 
 export async function ingestRssFeeds(
   feeds: RssFeed[] = rssFeeds,
   options: IngestOptions = {},
 ): Promise<IngestionResult> {
-  const startedAt = new Date().toISOString();
-  const deleted = await refreshArticleDataset(options);
-  const results: FeedIngestionResult[] = [];
+  const startedAtMs = Date.now();
+  const startedAt = new Date(startedAtMs).toISOString();
+  const errors: string[] = [];
 
-  for (const feed of feeds) {
-    results.push(await ingestFeed(feed));
+  logIngestion("start", {
+    startedAt,
+    feedsRequested: feeds.length,
+    fullRefresh: options.fullRefresh === true,
+  });
+
+  try {
+    const preIngestDeleted = options.fullRefresh ? await deleteAllArticles() : 0;
+    const results: FeedIngestionResult[] = [];
+
+    for (const feed of feeds) {
+      const feedResult = await ingestFeed(feed);
+      results.push(feedResult);
+
+      if (feedResult.error) {
+        errors.push(`${feed.name}: ${feedResult.error}`);
+      }
+    }
+
+    const expiredDeleted = await deleteArticlesOlderThanHours(
+      options.cleanupOlderThanHours ?? defaultCleanupOlderThanHours,
+    );
+    const result = buildIngestionResult(startedAt, startedAtMs, results, preIngestDeleted + expiredDeleted, errors);
+
+    logIngestion("finish", {
+      startedAt: result.startedAt,
+      finishedAt: result.finishedAt,
+      feedsProcessed: result.feedsProcessed,
+      articlesInserted: result.articlesInserted,
+      duplicatesSkipped: result.duplicatesSkipped,
+      articlesDeleted: result.articlesDeleted,
+      duration: result.duration,
+      failedFeeds: result.failedFeeds,
+      errors: result.errors,
+    });
+
+    return result;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Unknown ingestion error";
+
+    logIngestion("error", {
+      startedAt,
+      finishedAt: new Date().toISOString(),
+      duration: formatDuration(Date.now() - startedAtMs),
+      error: message,
+    });
+
+    throw error;
   }
-
-  return buildIngestionResult(startedAt, results, deleted);
 }
 
 export async function ingestSearchQuery(query: string): Promise<IngestionResult> {
-  return ingestRssFeeds(buildSearchFeeds(query), { pruneOlderThanHours: defaultPruneOlderThanHours });
+  return ingestRssFeeds(buildSearchFeeds(query), { cleanupOlderThanHours: defaultCleanupOlderThanHours });
 }
 
 async function ingestFeed(feed: RssFeed): Promise<FeedIngestionResult> {
@@ -78,27 +130,19 @@ async function ingestFeed(feed: RssFeed): Promise<FeedIngestionResult> {
 
     return {
       feed: feed.name,
-      fetched: parsedArticles.length,
-      inserted,
-      skipped: parsedArticles.length - inserted,
+      articlesFetched: parsedArticles.length,
+      articlesInserted: inserted,
+      duplicatesSkipped: articleRows.length - inserted,
     };
   } catch (error) {
     return {
       feed: feed.name,
-      fetched: 0,
-      inserted: 0,
-      skipped: 0,
+      articlesFetched: 0,
+      articlesInserted: 0,
+      duplicatesSkipped: 0,
       error: error instanceof Error ? error.message : "Unknown ingestion error",
     };
   }
-}
-
-async function refreshArticleDataset(options: IngestOptions): Promise<number> {
-  if (options.forceRefresh) {
-    return deleteAllArticles();
-  }
-
-  return deleteArticlesOlderThanHours(options.pruneOlderThanHours ?? defaultPruneOlderThanHours);
 }
 
 async function deleteAllArticles(): Promise<number> {
@@ -293,17 +337,46 @@ async function insertArticles(rows: DatabaseArticleInsert[]): Promise<number> {
   return inserted;
 }
 
-function buildIngestionResult(startedAt: string, results: FeedIngestionResult[], deleted: number): IngestionResult {
+function buildIngestionResult(
+  startedAt: string,
+  startedAtMs: number,
+  results: FeedIngestionResult[],
+  deleted: number,
+  errors: string[],
+): IngestionResult {
+  const durationMs = Date.now() - startedAtMs;
+  const articlesFetched = results.reduce((total, result) => total + result.articlesFetched, 0);
+  const articlesInserted = results.reduce((total, result) => total + result.articlesInserted, 0);
+  const duplicatesSkipped = results.reduce((total, result) => total + result.duplicatesSkipped, 0);
+
   return {
     startedAt,
     finishedAt: new Date().toISOString(),
-    fetched: results.reduce((total, result) => total + result.fetched, 0),
-    inserted: results.reduce((total, result) => total + result.inserted, 0),
-    skipped: results.reduce((total, result) => total + result.skipped, 0),
-    deleted,
+    durationMs,
+    duration: formatDuration(durationMs),
+    feedsProcessed: results.length,
+    articlesFetched,
+    articlesInserted,
+    duplicatesSkipped,
+    articlesDeleted: deleted,
     failedFeeds: results.filter((result) => result.error).length,
+    errors,
     feeds: results,
+    fetched: articlesFetched,
+    inserted: articlesInserted,
+    skipped: duplicatesSkipped,
+    deleted,
   };
+}
+
+function logIngestion(event: "start" | "finish" | "error", details: Record<string, unknown>): void {
+  const logger = event === "error" ? console.error : console.log;
+
+  logger(`rss.ingest.${event}`, details);
+}
+
+function formatDuration(durationMs: number): string {
+  return `${(durationMs / 1000).toFixed(1)}s`;
 }
 
 function isPublishedWithinLast24Hours(article: ParsedRssArticle): boolean {
