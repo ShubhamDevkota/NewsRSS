@@ -230,11 +230,18 @@ function ArticleSummaryBlock({ article }: { article: CleanArticle }) {
     return null;
   }
 
-  const bullets = article.summary
-    .split(/\r?\n/)
-    .map((line) => sanitizeDisplayText(line).replace(/^[-*\u2022]\s*/, ""))
-    .filter(Boolean)
-    .slice(0, 3);
+  const structuredSummary = parseStructuredSummary(article.summary);
+
+  if (structuredSummary) {
+    return (
+      <div className="mt-3 space-y-1 font-serif text-base text-on-surface-variant">
+        <p className="font-semibold text-on-surface">{structuredSummary.title}</p>
+        <p>{structuredSummary.summary}</p>
+      </div>
+    );
+  }
+
+  const bullets = parseBulletSummary(article.summary);
 
   if (bullets.length === 0) {
     return null;
@@ -247,6 +254,41 @@ function ArticleSummaryBlock({ article }: { article: CleanArticle }) {
       ))}
     </ul>
   );
+}
+
+function parseStructuredSummary(summary: string): { title: string; summary: string } | null {
+  const lines = summary
+    .split(/\r?\n/)
+    .map((line) => sanitizeDisplayText(line))
+    .filter(Boolean);
+  const titleLine = lines.find((line) => /^title:/i.test(line));
+  const summaryIndex = lines.findIndex((line) => /^summary:/i.test(line));
+
+  if (!titleLine || summaryIndex === -1) {
+    return null;
+  }
+
+  const title = titleLine.replace(/^title:\s*/i, "").trim();
+  const summaryText = lines
+    .slice(summaryIndex)
+    .map((line, index) => (index === 0 ? line.replace(/^summary:\s*/i, "") : line))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (!title || !summaryText) {
+    return null;
+  }
+
+  return { title, summary: summaryText };
+}
+
+function parseBulletSummary(summary: string): string[] {
+  return summary
+    .split(/\r?\n/)
+    .map((line) => sanitizeDisplayText(line).replace(/^[-*\u2022]\s*/, ""))
+    .filter(Boolean)
+    .slice(0, 3);
 }
 
 function HardwarePriceTracker() {

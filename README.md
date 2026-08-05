@@ -61,11 +61,11 @@ curl -H "Authorization: Bearer $INGEST_SECRET" "https://your-domain.vercel.app/a
 
 New RSS articles are summarized during ingestion with the Gemini API. The summarizer only runs for newly inserted articles, never for existing rows, and it skips rows where `full_content` is empty or `summary` already exists.
 
-The Gemini request uses `GEMINI_API_KEY` and the Flash model configured in `lib/rss/summarize.ts`. Gemini is prompted to return exactly three concise, neutral bullet points and nothing else.
+The Gemini request uses `GEMINI_API_KEY` and the Flash model configured in `lib/rss/summarize.ts`. Gemini is prompted to return a clear one-line title followed by a neutral 3-4 sentence summary paragraph.
 
 Summary results are stored on `public.articles`:
 
-- `summary`: the three bullet points returned by Gemini.
+- `summary`: the title and summary returned by Gemini.
 - `summary_model`: the Gemini model used for the summary.
 - `summary_generated_at`: the timestamp when the summary was saved.
 - `summary_status`: `pending`, `completed`, `failed`, or `skipped`.

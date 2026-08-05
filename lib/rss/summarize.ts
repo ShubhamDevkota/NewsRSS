@@ -50,7 +50,7 @@ export async function summarizeArticleWithGemini(article: SummarizeArticleInput)
           ],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 220,
+            maxOutputTokens: 360,
           },
         }),
         signal: controller.signal,
@@ -71,7 +71,7 @@ export async function summarizeArticleWithGemini(article: SummarizeArticleInput)
       throw new Error("Gemini API returned an empty summary");
     }
 
-    return normalizeBulletSummary(text);
+    return normalizeArticleSummary(text, article.title);
   } finally {
     clearTimeout(timeout);
   }
@@ -82,10 +82,13 @@ function buildSummaryPrompt(article: SummarizeArticleInput): string {
 
   return [
     "Summarize this news article for a technology news website.",
-    "Return exactly 3 concise bullet points.",
+    "Return exactly two sections in this format:",
+    "Title: <a clear, factual title in one line>",
+    "Summary: <one brief paragraph of 3-4 sentences, about 90-130 words>",
     "Use a neutral, factual tone with no opinions.",
     "Mention important companies, products, and services when relevant.",
-    "Return ONLY the bullet points.",
+    "Include the main news, why it matters, and any concrete numbers, dates, or locations if available.",
+    "Return ONLY the Title and Summary sections.",
     "",
     `Title: ${article.title}`,
     `Source: ${article.source}`,
@@ -94,19 +97,38 @@ function buildSummaryPrompt(article: SummarizeArticleInput): string {
   ].join("\n");
 }
 
-function normalizeBulletSummary(summary: string): string {
-  const bulletLines = summary
+function normalizeArticleSummary(summary: string, fallbackTitle: string): string {
+  const text = summary
+    .replace(/```(?:text)?/gi, "")
+    .replace(/```/g, "")
+    .trim();
+  const titleMatch = text.match(/^title:\s*(.+)$/im);
+  const summaryMatch = text.match(/^summary:\s*([\s\S]+)$/im);
+  const title = cleanGeneratedText(titleMatch?.[1] ?? fallbackTitle);
+  const summaryText = summaryMatch?.[1]
+    ? cleanGeneratedText(summaryMatch[1])
+    : cleanGeneratedText(
+        text
+          .split(/\r?\n/)
+          .filter((line) => !/^title:/i.test(line.trim()))
+          .join(" "),
+      );
+
+  if (!title || !summaryText) {
+    throw new Error("Gemini summary did not contain a title and summary");
+  }
+
+  return [`Title: ${title}`, `Summary: ${summaryText}`].join("\n");
+}
+
+function cleanGeneratedText(value: string): string {
+  return value
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean)
-    .map((line) => line.replace(/^[-*\u2022]\s*/, "").trim())
-    .filter(Boolean)
-    .slice(0, 3)
-    .map((line) => `- ${line}`);
-
-  if (bulletLines.length !== 3) {
-    throw new Error("Gemini summary did not contain exactly 3 bullet points");
-  }
-
-  return bulletLines.join("\n");
+    .map((line) => line.replace(/^[-*\u2022#]+\s*/, "").trim())
+    .join(" ")
+    .replace(/\*\*/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
