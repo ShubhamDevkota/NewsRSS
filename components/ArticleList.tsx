@@ -50,17 +50,17 @@ export function ArticleList({
   const recordCount = cleanArticles.length;
 
   return (
-    <div className="flex min-h-screen flex-col bg-surface">
+    <div className="flex min-h-screen flex-col bg-surface md:h-screen md:overflow-hidden">
       <SiteHeader />
 
-      <div className="flex w-full flex-1">
+      <div className="flex w-full flex-1 md:min-h-0">
         <DesktopSidebar
           categories={categories}
           activeCategorySlug={activeCategorySlug}
           recordCount={recordCount}
         />
 
-        <main className="min-w-0 flex-1 bg-surface-container-lowest pb-20 md:pb-0">
+        <main className="min-w-0 flex-1 bg-surface-container-lowest pb-20 md:overflow-y-auto md:pb-0">
           <div className="px-margin-mobile py-8 md:px-margin-desktop md:py-10">
             <FeedHeader
               title={dashboardTitle}
@@ -109,25 +109,27 @@ function DesktopSidebar({
   recordCount: number;
 }) {
   return (
-    <aside className="sidebar-rule hidden w-72 shrink-0 flex-col bg-surface-container-lowest px-margin-desktop py-8 md:flex">
-      <div className="mb-12">
+    <aside className="sidebar-rule hidden h-full w-72 shrink-0 flex-col bg-surface-container-lowest px-8 py-8 md:flex">
+      <div>
         <h2 className="font-serif text-xl font-bold leading-tight">Intelligence Stream</h2>
         <p className="mt-1 font-sans text-xs font-medium text-on-surface-variant">{recordCount} records</p>
       </div>
 
-      <nav className="flex flex-col gap-1" aria-label="Categories">
-        <SidebarLink href="/" label="All Intel" active={!activeCategorySlug} />
-        {categories.map((category) => (
-          <SidebarLink
-            key={category.id}
-            href={`/category/${category.slug}`}
-            label={category.name}
-            active={activeCategorySlug === category.slug}
-          />
-        ))}
-      </nav>
+      <div className="flex min-h-0 flex-1 items-center">
+        <nav className="w-full space-y-1" aria-label="Categories">
+          <SidebarLink href="/" label="All Intel" active={!activeCategorySlug} />
+          {categories.map((category) => (
+            <SidebarLink
+              key={category.id}
+              href={`/category/${category.slug}`}
+              label={category.name}
+              active={activeCategorySlug === category.slug}
+            />
+          ))}
+        </nav>
+      </div>
 
-      <div className="mt-auto border-t border-outline-variant pt-12">
+      <div className="border-t border-outline-variant pt-6">
         <p className="font-sans text-[10px] uppercase tracking-widest text-outline">Terminal Version 4.0.2</p>
         <p className="mt-2 font-serif text-xs italic">Intel Desk Global Intelligence Report</p>
       </div>
@@ -327,9 +329,9 @@ function EmptyState({ activeCategoryName }: { activeCategoryName?: string }) {
 
 function SiteFooter() {
   return (
-    <footer className="mt-auto flex w-full flex-col gap-4 border-t border-outline-variant bg-surface-container-lowest px-margin-mobile py-8 sm:flex-row sm:items-center sm:justify-between md:px-margin-desktop">
+    <footer className="mt-auto flex w-full flex-col gap-4 border-t border-outline-variant bg-surface-container-lowest px-margin-mobile py-8 sm:flex-row sm:items-center sm:justify-between md:hidden">
       <div className="flex flex-wrap items-center gap-4 sm:gap-6">
-        <span className="font-sans text-xs text-on-surface-variant">© {new Date().getFullYear()} Intel Desk</span>
+        <span className="font-sans text-xs text-on-surface-variant">&copy; {new Date().getFullYear()} Intel Desk</span>
         <span className="font-sans text-xs text-outline">v. Terminal Editorial</span>
       </div>
     </footer>

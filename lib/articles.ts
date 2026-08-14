@@ -87,7 +87,7 @@ export async function getArticles(options: GetArticlesOptions = {}): Promise<Art
     throw new Error(`Failed to fetch articles: ${error.message}`);
   }
 
-  return (data ?? []).map(sanitizeArticleSummary);
+  return dedupeArticleSummaries((data ?? []).map(sanitizeArticleSummary));
 }
 
 export async function getCategories(): Promise<CategorySummary[]> {
@@ -188,6 +188,154 @@ function sanitizeSummary(value: string | null | undefined): string | null {
     .filter(Boolean);
 
   return lines.length > 0 ? lines.join("\n") : null;
+}
+
+function dedupeArticleSummaries(articles: ArticleSummary[]): ArticleSummary[] {
+  const exactHeadlines = new Set<string>();
+  const seenSignatures: ArticleDedupeSignature[] = [];
+  const deduped: ArticleSummary[] = [];
+
+  for (const article of articles) {
+    const signature = buildArticleDedupeSignature(article);
+
+    if (!signature) {
+      deduped.push(article);
+      continue;
+    }
+
+    if (exactHeadlines.has(signature.headlineKey) || seenSignatures.some((seen) => isLikelySameStory(signature, seen))) {
+      continue;
+    }
+
+    exactHeadlines.add(signature.headlineKey);
+    seenSignatures.push(signature);
+    deduped.push(article);
+  }
+
+  return deduped;
+}
+
+type ArticleDedupeSignature = {
+  headlineKey: string;
+  categoryKey: string;
+  tokens: Set<string>;
+};
+
+const dedupeStopWords = new Set([
+  "about",
+  "after",
+  "against",
+  "amid",
+  "among",
+  "announced",
+  "announces",
+  "another",
+  "because",
+  "before",
+  "being",
+  "best",
+  "could",
+  "from",
+  "into",
+  "latest",
+  "launch",
+  "launched",
+  "launches",
+  "launching",
+  "make",
+  "makes",
+  "making",
+  "more",
+  "news",
+  "over",
+  "plans",
+  "price",
+  "reported",
+  "reportedly",
+  "report",
+  "says",
+  "their",
+  "this",
+  "through",
+  "update",
+  "with",
+  "worth",
+  "would",
+]);
+
+function buildArticleDedupeSignature(article: ArticleSummary): ArticleDedupeSignature | null {
+  const title = removeSourceSuffix(article.title, article.source);
+  const headlineKey = normalizeDedupeText(title);
+
+  if (!headlineKey) {
+    return null;
+  }
+
+  const tokens = tokenizeForDedupe(`${title} ${article.description ?? ""}`);
+
+  if (tokens.size < 4) {
+    return null;
+  }
+
+  return {
+    headlineKey,
+    categoryKey: normalizeDedupeText(article.category ?? ""),
+    tokens,
+  };
+}
+
+function removeSourceSuffix(title: string, source: string): string {
+  const sourceName = source.trim();
+
+  if (!sourceName) {
+    return title;
+  }
+
+  return title.replace(new RegExp(`\\s[-\\u2013\\u2014|:]\\s*${escapeRegExp(sourceName)}\\s*$`, "i"), "").trim();
+}
+
+function normalizeDedupeText(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tokenizeForDedupe(value: string): Set<string> {
+  return new Set(
+    normalizeDedupeText(value)
+      .split(" ")
+      .filter((token) => token.length > 2 && !dedupeStopWords.has(token)),
+  );
+}
+
+function isLikelySameStory(left: ArticleDedupeSignature, right: ArticleDedupeSignature): boolean {
+  if (left.categoryKey && right.categoryKey && left.categoryKey !== right.categoryKey) {
+    return false;
+  }
+
+  let sharedTokens = 0;
+
+  for (const token of left.tokens) {
+    if (right.tokens.has(token)) {
+      sharedTokens += 1;
+    }
+  }
+
+  if (sharedTokens < 4) {
+    return false;
+  }
+
+  const smallerTokenCount = Math.min(left.tokens.size, right.tokens.size);
+  const overlapRatio = sharedTokens / smallerTokenCount;
+
+  return overlapRatio >= 0.64;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function normalizeSearchTerm(query?: string): string {
